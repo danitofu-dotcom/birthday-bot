@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>🎉 Birthday AI Helper 🎉</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f4f7f9;
+            color: #333;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            min-height: 100vh;
+            padding: 50px 20px;
+        }
+
+        h1 {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            color: #ff6f61;
+        }
+
+        p.subtitle {
+            font-size: 1.2rem;
+            margin-bottom: 40px;
+            color: #555;
+        }
+
+        button {
+            font-size: 1.2rem;
+            padding: 14px 28px;
+            margin: 12px;
+            cursor: pointer;
+            border: none;
+            border-radius: 14px;
+            background-color: #ff6f61;
+            color: white;
+            transition: all 0.3s;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Sparkle effect on hover */
+        button::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.6) 0%, rgba(255,255,255,0) 70%);
+            opacity: 0;
+            transform: scale(0);
+            transition: all 0.5s ease;
+        }
+
+        button:hover::after {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+        }
+
+        #output {
+            margin-top: 30px;
+            font-size: 1.4rem;
+            min-height: 80px;
+            text-align: center;
+            max-width: 700px;
+            opacity: 0;
+            transition: opacity 1s ease, transform 1s ease;
+        }
+
+        /* Fade in animation class */
+        .fade-in {
+            opacity: 1 !important;
+            transform: translateY(0) !important;
+        }
+    </style>
+</head>
+<body>
+    <h1>🎉 Birthday Bot 🎉</h1>
+    <p class="subtitle">Click the button below for a birthday surprise!</p>
+    
+    <button id="birthdayBtn">It's My Birthday!</button>
+
+    <p id="output"></p>
+
+    <!-- Confetti library -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <script>
+        const birthdayBtn = document.getElementById('birthdayBtn');
+        const output = document.getElementById('output');
+
+        // Fun birthday messages for Amir
+        const birthdayMessages = [
+            "Happy Birthday, Amir! You're absolutely awesome — hope your day is full of laughter and cake! 🎂",
+            "Wishing you the happiest of birthdays, Amir! Keep being amazing and may your day be epic! 🎉",
+            "Happy Birthday, Amir! May your coffee be strong, your meetings short, and your celebrations legendary!",
+            "Amir, it's your special day! Hope it’s packed with fun, smiles, and endless joy! 🥳",
+            "Cheers to you, Amir! Another year of being awesome — enjoy every moment today!"
+        ];
+
+        let femaleVoice = null;
+
+        // Load voices and select a consistent English female voice
+        function loadVoice() {
+            const voices = window.speechSynthesis.getVoices();
+            // Try to find a female English voice
+            femaleVoice = voices.find(v => v.lang.startsWith('en') && v.name.toLowerCase().includes('female')) 
+                || voices.find(v => v.lang.startsWith('en') && v.name.toLowerCase().includes('woman')) 
+                || voices.find(v => v.lang.startsWith('en')) // fallback to any English voice
+        }
+
+        // Ensure voices are loaded (Chrome may load asynchronously)
+        window.speechSynthesis.onvoiceschanged = loadVoice;
+        loadVoice();
+
+        function speak(text) {
+            if (!femaleVoice) loadVoice();
+            const utterance = new SpeechSynthesisUtterance(text);
+            if (femaleVoice) {
+                utterance.voice = femaleVoice;
+            }
+            window.speechSynthesis.speak(utterance);
+            output.innerText = text;
+        }
+
+        // Rainbow confetti effect
+        function launchConfetti() {
+            const colors = ['#ff6f61', '#fdd835', '#4dd0e1', '#ab47bc', '#ff7043', '#26a69a'];
+            confetti({
+                particleCount: 250,
+                spread: 100,
+                origin: { y: 0.6 },
+                gravity: 0.8,
+                colors: colors
+            });
+        }
+
+        // Event listener for birthday button
+        birthdayBtn.addEventListener('click', () => {
+            const message = birthdayMessages[Math.floor(Math.random() * birthdayMessages.length)];
+            output.classList.remove('fade-in'); // reset animation
+            output.style.opacity = 0;
+            output.style.transform = 'translateY(20px)';
+            output.innerText = message;
+            
+            // Trigger fade-in animation
+            setTimeout(() => {
+                output.classList.add('fade-in');
+            }, 50);
+
+            speak(message);
+            launchConfetti();
+        });
+    </script>
+</body>
+</html>
